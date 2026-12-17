@@ -1,0 +1,356 @@
+<!doctype html>
+<html lang="en" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Plately · meal planner and shopping list</title>
+  <meta name="description" content="Plan the week's meals from your own recipes and get a shopping list with the amounts already added up. Private, offline, no account.">
+  <meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#12140f" media="(prefers-color-scheme: dark)">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="styles.css">
+  <script>
+    // Apply the saved theme before the first paint, so there is no flash.
+    (function () {
+      try {
+        var p = JSON.parse(localStorage.getItem('plately.v1.prefs') || '{}');
+        if (p.theme === 'light' || p.theme === 'dark') document.documentElement.dataset.theme = p.theme;
+      } catch (e) {}
+    })();
+  </script>
+</head>
+<body>
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-logo" viewBox="0 0 32 32"><circle cx="16" cy="16" r="13" fill="none" stroke="currentColor" stroke-width="2.4"/><circle cx="16" cy="16" r="7.5" fill="none" stroke="currentColor" stroke-width="1.6" opacity=".55"/><path d="M16 11.5c2.6 0 4 2 4 4.5 0 2.2-1.8 4-4 4" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></symbol>
+    <symbol id="i-cal" viewBox="0 0 24 24"><rect x="3.5" y="5" width="17" height="15" rx="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M3.5 10h17M8 3v4M16 3v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M5 4.5h10.5A3.5 3.5 0 0 1 19 8v11.5H8.5A3.5 3.5 0 0 1 5 16z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M5 16a3.5 3.5 0 0 1 3.5-3.5H19M9 8.5h6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" fill="none"/></symbol>
+    <symbol id="i-cart" viewBox="0 0 24 24"><path d="M3 4h2.5l2.2 11h10.6l2-8H6.6" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><circle cx="9.5" cy="19" r="1.5" fill="currentColor"/><circle cx="17" cy="19" r="1.5" fill="currentColor"/></symbol>
+    <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 12h17M12 3.5c2.5 2.4 3.6 5.3 3.6 8.5S14.5 18.1 12 20.5M12 3.5C9.5 5.9 8.4 8.8 8.4 12s1.1 6.1 3.6 8.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M19.5 14.5A8 8 0 1 1 9.5 4.5a6.5 6.5 0 0 0 10 10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-gear" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 2.8l1.7 2.4 2.9-.6.6 2.9 2.4 1.7-1.4 2.6 1.4 2.6-2.4 1.7-.6 2.9-2.9-.6L12 21.2l-1.7-2.4-2.9.6-.6-2.9-2.4-1.7L5.8 12 4.4 9.4l2.4-1.7.6-2.9 2.9.6z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/></symbol>
+    <symbol id="i-chev" viewBox="0 0 24 24"><path d="M14.5 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-minus" viewBox="0 0 24 24"><path d="M5 12h14" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="M5 12.5l4.5 4.5L19 7.5" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8zM18.5 15.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8z" fill="currentColor"/></symbol>
+    <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M12 7.5V12l3 2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8.5" r="3.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M5 20c.8-3.6 3.6-5.5 7-5.5s6.2 1.9 7 5.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M16 16l4 4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+    <symbol id="i-heart" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></symbol>
+    <symbol id="i-heart-f" viewBox="0 0 24 24"><path d="M12 20s-7.5-4.6-7.5-10.2A4.3 4.3 0 0 1 12 7.2a4.3 4.3 0 0 1 7.5 2.6C19.5 15.4 12 20 12 20z" fill="currentColor"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="11.5" height="11.5" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="M15.5 8V6.5A2.5 2.5 0 0 0 13 4H6.5A2.5 2.5 0 0 0 4 6.5V13a2.5 2.5 0 0 0 2.5 2.5H8" fill="none" stroke="currentColor" stroke-width="1.8"/></symbol>
+    <symbol id="i-share" viewBox="0 0 24 24"><path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-pot" viewBox="0 0 24 24"><path d="M4 10h16v5.5A4.5 4.5 0 0 1 15.5 20h-7A4.5 4.5 0 0 1 4 15.5zM2 10h2M20 10h2M9 6.5c0-1 1-1.2 1-2.5M13 6.5c0-1 1-1.2 1-2.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+    <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="6" cy="12" r="1.7" fill="currentColor"/><circle cx="12" cy="12" r="1.7" fill="currentColor"/><circle cx="18" cy="12" r="1.7" fill="currentColor"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M5 7h14M10 7V5h4v2M7 7l.8 12a1.5 1.5 0 0 0 1.5 1.4h5.4a1.5 1.5 0 0 0 1.5-1.4L17 7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  </svg>
+
+  <a class="skip-link" href="#main" data-i18n="skipLink">Skip to content</a>
+
+  <header class="topbar">
+    <div class="brand">
+      <svg class="brand-mark" aria-hidden="true"><use href="#i-logo"/></svg>
+      <div class="brand-text">
+        <span class="brand-name">Plately</span>
+        <span class="brand-tag" data-i18n="tagline"></span>
+      </div>
+    </div>
+
+    <nav class="tabs" aria-label="Views">
+      <button class="tab" data-view="plan" aria-pressed="true"><svg aria-hidden="true"><use href="#i-cal"/></svg><span data-i18n="navPlan"></span></button>
+      <button class="tab" data-view="recipes" aria-pressed="false"><svg aria-hidden="true"><use href="#i-book"/></svg><span data-i18n="navRecipes"></span></button>
+      <button class="tab" data-view="shop" aria-pressed="false"><svg aria-hidden="true"><use href="#i-cart"/></svg><span data-i18n="navShop"></span><b class="badge" id="shopBadge" hidden></b></button>
+    </nav>
+
+    <div class="top-actions">
+      <label class="lang-pick">
+        <svg aria-hidden="true"><use href="#i-globe"/></svg>
+        <select id="langSelect" data-i18n-aria="language"></select>
+      </label>
+      <button class="icon-btn" id="themeBtn" data-i18n-aria="toggleTheme"><svg aria-hidden="true"><use href="#i-moon"/></svg></button>
+      <button class="icon-btn" id="settingsBtn" data-i18n-aria="settings"><svg aria-hidden="true"><use href="#i-gear"/></svg></button>
+    </div>
+  </header>
+
+  <main id="main" tabindex="-1">
+    <!-- Week plan -->
+    <section class="view" id="view-plan">
+      <div class="weekbar">
+        <div class="week-nav">
+          <button class="icon-btn flip" id="prevWeek" data-i18n-aria="prevWeek"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <div class="week-label">
+            <h1 id="weekTitle"></h1>
+            <p id="weekSub" class="muted"></p>
+          </div>
+          <button class="icon-btn flip-r" id="nextWeek" data-i18n-aria="nextWeek"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          <button class="chip" id="todayBtn" data-i18n="thisWeek" hidden></button>
+        </div>
+        <div class="week-actions">
+          <button class="btn ghost" id="clearWeekBtn"><svg aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="clearWeek"></span></button>
+          <button class="btn primary" id="fillBtn"><svg aria-hidden="true"><use href="#i-spark"/></svg><span data-i18n="fillGaps"></span></button>
+        </div>
+      </div>
+      <p class="hint" id="planHint"></p>
+      <div class="week-grid" id="weekGrid"></div>
+    </section>
+
+    <!-- Recipes -->
+    <section class="view" id="view-recipes" hidden>
+      <div class="lib-bar">
+        <label class="search">
+          <svg aria-hidden="true"><use href="#i-search"/></svg>
+          <input id="recipeSearch" type="search" data-i18n-ph="searchPh" autocomplete="off">
+        </label>
+        <button class="btn primary" id="newRecipeBtn"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="newRecipe"></span></button>
+      </div>
+      <div class="tag-row" id="tagRow" role="toolbar"></div>
+      <p class="muted count" id="recipeCount"></p>
+      <div class="recipe-grid" id="recipeGrid"></div>
+      <div class="empty" id="recipesEmpty" hidden>
+        <div class="empty-art" aria-hidden="true">🥘</div>
+        <h2 data-i18n="noRecipes"></h2>
+        <p data-i18n="noRecipesHint"></p>
+        <div class="row-center">
+          <button class="btn primary" id="emptyNewBtn"><svg aria-hidden="true"><use href="#i-plus"/></svg><span data-i18n="newRecipe"></span></button>
+          <button class="btn" id="samplesBtn" data-i18n="loadSamples"></button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Shopping -->
+    <section class="view" id="view-shop" hidden>
+      <div class="shop-card">
+        <div class="shop-head">
+          <div class="week-nav small">
+            <button class="icon-btn flip" id="shopPrev" data-i18n-aria="prevWeek"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+            <div>
+              <h1 data-i18n="navShop"></h1>
+              <p class="muted" id="shopRange"></p>
+            </div>
+            <button class="icon-btn flip-r" id="shopNext" data-i18n-aria="nextWeek"><svg aria-hidden="true"><use href="#i-chev"/></svg></button>
+          </div>
+          <div class="shop-actions">
+            <button class="btn ghost" id="uncheckBtn" data-i18n="uncheckAll"></button>
+            <button class="btn" id="copyBtn"><svg aria-hidden="true"><use href="#i-copy"/></svg><span data-i18n="copy"></span></button>
+            <button class="btn" id="shareBtn" hidden><svg aria-hidden="true"><use href="#i-share"/></svg><span data-i18n="share"></span></button>
+          </div>
+        </div>
+        <div class="progress" aria-hidden="true"><span id="shopBar"></span></div>
+        <p class="shop-left" id="shopLeft" aria-live="polite"></p>
+
+        <form class="add-item" id="addItemForm">
+          <input id="addItemInput" data-i18n-ph="addItemPh" autocomplete="off" maxlength="120">
+          <button class="btn primary" type="submit" data-i18n="add"></button>
+        </form>
+
+        <div id="shopList"></div>
+        <div class="empty" id="shopEmpty" hidden>
+          <div class="empty-art" aria-hidden="true">🧺</div>
+          <h2 data-i18n="emptyShop"></h2>
+          <p data-i18n="emptyShopHint"></p>
+          <button class="btn primary" id="goPlanBtn" data-i18n="goPlan"></button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Pick a meal for a slot -->
+  <dialog id="pickDialog" class="sheet">
+    <form method="dialog" class="sheet-inner" id="pickForm">
+      <header class="sheet-head">
+        <h2 id="pickTitle"></h2>
+        <button class="icon-btn" value="cancel" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="stepper-row">
+        <span data-i18n="servings"></span>
+        <div class="stepper" id="pickServings"></div>
+      </div>
+      <label class="search">
+        <svg aria-hidden="true"><use href="#i-search"/></svg>
+        <input id="pickSearch" type="search" data-i18n-ph="searchRecipes" autocomplete="off">
+      </label>
+      <div class="pick-list" id="pickList"></div>
+      <div class="note-row">
+        <label for="pickNote" data-i18n="orNote"></label>
+        <div class="inline">
+          <input id="pickNote" data-i18n-ph="notePh" maxlength="80" autocomplete="off">
+          <button class="btn" type="button" id="pickNoteBtn" data-i18n="saveNote"></button>
+        </div>
+      </div>
+      <footer class="sheet-foot" id="pickFoot" hidden>
+        <button class="btn danger ghost" type="button" id="pickRemove"><svg aria-hidden="true"><use href="#i-trash"/></svg><span data-i18n="remove"></span></button>
+        <button class="btn" type="button" id="pickOpen" data-i18n="openRecipe"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Recipe view -->
+  <dialog id="recipeDialog" class="sheet wide">
+    <div class="sheet-inner">
+      <header class="recipe-hero" id="rvHero">
+        <div class="hero-emoji" id="rvEmoji" aria-hidden="true"></div>
+        <div class="hero-text">
+          <h2 id="rvName"></h2>
+          <p class="meta" id="rvMeta"></p>
+          <div class="tags" id="rvTags"></div>
+        </div>
+        <button class="icon-btn fav" id="rvFav"><svg aria-hidden="true"><use href="#i-heart"/></svg></button>
+        <button class="icon-btn" id="rvClose" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="recipe-actions">
+        <button class="btn primary" id="rvCook"><svg aria-hidden="true"><use href="#i-pot"/></svg><span data-i18n="cook"></span></button>
+        <button class="btn" id="rvPlan"><svg aria-hidden="true"><use href="#i-cal"/></svg><span data-i18n="addToPlan"></span></button>
+        <button class="btn ghost" id="rvEdit" data-i18n="edit"></button>
+        <button class="btn ghost" id="rvDup" data-i18n="duplicate"></button>
+        <button class="btn ghost danger" id="rvDelete" data-i18n="delete"></button>
+      </div>
+      <div class="recipe-body">
+        <section class="ing-col">
+          <div class="col-head">
+            <h3 data-i18n="ingredients"></h3>
+            <div class="stepper" id="rvServings"></div>
+          </div>
+          <label class="switch"><input type="checkbox" id="rvMetric"><span></span><em data-i18n="metric"></em></label>
+          <ul class="ing-list" id="rvIngredients"></ul>
+        </section>
+        <section class="step-col">
+          <h3 data-i18n="steps"></h3>
+          <ol class="step-list" id="rvSteps"></ol>
+          <div id="rvNotesWrap" hidden>
+            <h3 data-i18n="notes"></h3>
+            <p class="notes" id="rvNotes"></p>
+          </div>
+        </section>
+      </div>
+    </div>
+  </dialog>
+
+  <!-- Recipe editor -->
+  <dialog id="editDialog" class="sheet wide">
+    <form class="sheet-inner" id="editForm" novalidate>
+      <header class="sheet-head">
+        <h2 id="editTitle"></h2>
+        <button class="icon-btn" type="button" id="editClose" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <div class="edit-grid">
+        <div class="edit-main">
+          <label class="field">
+            <span data-i18n="name"></span>
+            <input id="fName" maxlength="120" data-i18n-ph="namePh" autocomplete="off" required>
+            <small class="error" id="fNameErr" hidden data-i18n="nameRequired"></small>
+          </label>
+          <div class="field">
+            <span data-i18n="icon"></span>
+            <div class="emoji-pick" id="fEmoji" role="radiogroup"></div>
+          </div>
+          <div class="field-row">
+            <label class="field"><span data-i18n="servings"></span><input id="fServings" type="number" min="1" max="48" inputmode="numeric"></label>
+            <label class="field"><span data-i18n="time"></span><input id="fTime" type="number" min="0" max="1440" inputmode="numeric"></label>
+          </div>
+          <label class="field"><span data-i18n="tags"></span><input id="fTags" maxlength="300" data-i18n-ph="tagsPh" autocomplete="off"></label>
+          <label class="field">
+            <span data-i18n="ingredients"></span>
+            <textarea id="fIngredients" rows="8" maxlength="8000"></textarea>
+            <small class="muted" data-i18n="ingredientsHint"></small>
+          </label>
+          <label class="field">
+            <span data-i18n="steps"></span>
+            <textarea id="fSteps" rows="6" maxlength="16000"></textarea>
+            <small class="muted" data-i18n="stepsHint"></small>
+          </label>
+          <label class="field">
+            <span data-i18n="notes"></span>
+            <textarea id="fNotes" rows="2" maxlength="4000" data-i18n-ph="notesPh"></textarea>
+          </label>
+        </div>
+        <aside class="read-as">
+          <h3 data-i18n="readAs"></h3>
+          <ul id="fPreview"></ul>
+        </aside>
+      </div>
+      <footer class="sheet-foot">
+        <button class="btn ghost" type="button" id="editCancel" data-i18n="cancel"></button>
+        <button class="btn primary" type="submit" data-i18n="save"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Add to plan from a recipe -->
+  <dialog id="planDialog" class="sheet narrow">
+    <form method="dialog" class="sheet-inner" id="planForm">
+      <header class="sheet-head">
+        <h2 id="planTitle"></h2>
+        <button class="icon-btn" value="cancel" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <label class="field"><span data-i18n="day"></span><select id="planDay"></select></label>
+      <label class="field"><span data-i18n="meal"></span><select id="planSlot"></select></label>
+      <div class="stepper-row"><span data-i18n="servings"></span><div class="stepper" id="planServings"></div></div>
+      <p class="muted" id="planReplaces"></p>
+      <footer class="sheet-foot">
+        <button class="btn ghost" value="cancel" data-i18n="cancel"></button>
+        <button class="btn primary" value="ok" id="planOk" data-i18n="addToPlan"></button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Cook mode -->
+  <dialog id="cookDialog" class="cook">
+    <div class="cook-inner">
+      <header class="cook-head">
+        <span class="cook-emoji" id="ckEmoji" aria-hidden="true"></span>
+        <div>
+          <h2 id="ckName"></h2>
+          <p class="muted" id="ckAwake" hidden data-i18n="awake"></p>
+        </div>
+        <button class="btn ghost" id="ckIngBtn" data-i18n="showIngredients" aria-expanded="false"></button>
+        <button class="icon-btn" id="ckClose" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <ul class="cook-ing" id="ckIngredients" hidden></ul>
+      <div class="cook-dots" id="ckDots" aria-hidden="true"></div>
+      <p class="cook-count" id="ckCount"></p>
+      <p class="cook-step" id="ckStep" aria-live="polite"></p>
+      <footer class="cook-foot">
+        <button class="btn big" id="ckPrev"><span data-i18n="back"></span></button>
+        <button class="btn big primary" id="ckNext"></button>
+      </footer>
+    </div>
+  </dialog>
+
+  <!-- Settings -->
+  <dialog id="settingsDialog" class="sheet narrow">
+    <form method="dialog" class="sheet-inner">
+      <header class="sheet-head">
+        <h2 data-i18n="settingsTitle"></h2>
+        <button class="icon-btn" value="cancel" data-i18n-aria="close"><svg aria-hidden="true"><use href="#i-x"/></svg></button>
+      </header>
+      <label class="field"><span data-i18n="weekStartsOn"></span><select id="sWeekStart"></select></label>
+      <div class="stepper-row"><span data-i18n="defaultServings"></span><div class="stepper" id="sServings"></div></div>
+      <label class="switch"><input type="checkbox" id="sBreakfast"><span></span><em data-i18n="planBreakfast"></em></label>
+      <label class="switch"><input type="checkbox" id="sMetric"><span></span><em data-i18n="metricDefault"></em></label>
+      <hr>
+      <h3 data-i18n="data"></h3>
+      <p class="muted" data-i18n="dataHint"></p>
+      <div class="row-wrap">
+        <button class="btn" type="button" id="exportBtn" data-i18n="exportBtn"></button>
+        <button class="btn" type="button" id="importBtn" data-i18n="importBtn"></button>
+        <button class="btn" type="button" id="samplesBtn2" data-i18n="loadSamples"></button>
+        <input type="file" id="importFile" accept="application/json,.json" hidden>
+      </div>
+      <button class="btn danger ghost" type="button" id="eraseBtn" data-i18n="eraseAll"></button>
+    </form>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite" hidden>
+    <span id="toastText"></span>
+    <button class="toast-btn" id="toastUndo" hidden data-i18n="undo"></button>
+  </div>
+
+  <script src="core.js"></script>
+  <script src="i18n.js"></script>
+  <script src="seeds.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
