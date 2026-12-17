@@ -1,0 +1,11 @@
+{
+  "name": "plately",
+  "version": "1.0.0",
+  "description": "Plan the week's meals from your own recipes and get a shopping list with the amounts added up. No account, no server, works offline.",
+  "license": "MIT",
+  "private": true,
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "python3 -m http.server 8000"
+  }
+}
