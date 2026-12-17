@@ -1,0 +1,14 @@
+{
+  "name": "Plately: meal planner and shopping list",
+  "short_name": "Plately",
+  "description": "Plan the week's meals from your own recipes and get a shopping list with the amounts added up. Private and offline.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f5ef",
+  "theme_color": "#2f8a55",
+  "icons": [
+    { "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
+    { "src": "icons/maskable.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "maskable" }
+  ]
+}
